@@ -1,0 +1,203 @@
+{
+  "format": "NPZ volume/surface arrays; NPY shared terrain",
+  "dtype": "float32",
+  "units": "physical units",
+  "normalized": false,
+  "scaling": "Already decoded. Do not multiply by the source quantization steps again.",
+  "published_splits": [
+    "train",
+    "test"
+  ],
+  "pairs_per_split": {
+    "train": 3,
+    "test": 3
+  },
+  "published_pairs": 6,
+  "volume_shape": [
+    12,
+    10,
+    186,
+    225
+  ],
+  "surface_shape": [
+    3,
+    186,
+    225
+  ],
+  "terrain_shape": [
+    2,
+    186,
+    225
+  ],
+  "volume_channels": [
+    {
+      "index": 0,
+      "name": "T",
+      "unit": "K"
+    },
+    {
+      "index": 1,
+      "name": "RH",
+      "unit": "%"
+    },
+    {
+      "index": 2,
+      "name": "Qv",
+      "unit": "kg kg-1"
+    },
+    {
+      "index": 3,
+      "name": "P",
+      "unit": "hPa"
+    },
+    {
+      "index": 4,
+      "name": "u",
+      "unit": "m s-1"
+    },
+    {
+      "index": 5,
+      "name": "v",
+      "unit": "m s-1"
+    },
+    {
+      "index": 6,
+      "name": "w",
+      "unit": "m s-1"
+    },
+    {
+      "index": 7,
+      "name": "TKE",
+      "unit": "m2 s-2"
+    },
+    {
+      "index": 8,
+      "name": "Qc",
+      "unit": "kg kg-1"
+    },
+    {
+      "index": 9,
+      "name": "Qr",
+      "unit": "kg kg-1"
+    },
+    {
+      "index": 10,
+      "name": "Qi",
+      "unit": "kg kg-1"
+    },
+    {
+      "index": 11,
+      "name": "Qs",
+      "unit": "kg kg-1"
+    }
+  ],
+  "surface_channels": [
+    {
+      "index": 0,
+      "name": "W10",
+      "unit": "m s-1"
+    },
+    {
+      "index": 1,
+      "name": "HFX",
+      "unit": "W m-2"
+    },
+    {
+      "index": 2,
+      "name": "LH",
+      "unit": "W m-2"
+    }
+  ],
+  "terrain_channels": [
+    {
+      "index": 0,
+      "name": "H",
+      "unit": "m"
+    },
+    {
+      "index": 1,
+      "name": "S",
+      "unit": "degree"
+    }
+  ],
+  "vertical_selection": "lowest 10 source mass levels",
+  "source_storage": {
+    "encoding": "fixed-point int32",
+    "quantization_steps": {
+      "volume": [
+        [
+          "T",
+          0.01
+        ],
+        [
+          "RH",
+          0.01
+        ],
+        [
+          "Qv",
+          1e-08
+        ],
+        [
+          "P",
+          0.01
+        ],
+        [
+          "u",
+          0.001
+        ],
+        [
+          "v",
+          0.001
+        ],
+        [
+          "w",
+          0.001
+        ],
+        [
+          "TKE",
+          0.0001
+        ],
+        [
+          "Qc",
+          1e-08
+        ],
+        [
+          "Qr",
+          1e-08
+        ],
+        [
+          "Qi",
+          1e-08
+        ],
+        [
+          "Qs",
+          1e-08
+        ]
+      ],
+      "surface": [
+        [
+          "W10",
+          0.001
+        ],
+        [
+          "HFX",
+          0.01
+        ],
+        [
+          "LH",
+          0.01
+        ]
+      ],
+      "terrain": [
+        [
+          "H",
+          0.1
+        ],
+        [
+          "S",
+          0.01
+        ]
+      ]
+    }
+  }
+}

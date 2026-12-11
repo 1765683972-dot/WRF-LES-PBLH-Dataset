@@ -1,61 +1,125 @@
-# WRF Data
+# MPC-Net: Paired Training and Test Examples
 
-This dataset contains the WRF simulation inputs used for radiation-fog boundary-layer parameterization correction. The simulations contains four schemes:
+This repository provides six processed WRF-LES example pairs for MPC-Net.
+One UTC time instant is included from the training split and one from the test
+split. At each time, the YSU, ACM2, and QNSE PBL-scheme inputs share the same
+corresponding LES reference field, giving three pairs per split.
 
-- YSU — Yonsei University PBL scheme
-- ACM2 — Asymmetric Convective Model, version 2
-- QNSE — Quasi-Normal Scale Elimination scheme
-- LES — Large Eddy Simulation
+## Included examples
 
-The data correspond to a single hourly WRF output time. The domain has a 3 km horizontal resolution, 39 vertical mass levels.
+| Split | Event ID in the source index | UTC timestamp | PBL schemes | Pairs |
+| --- | --- | --- | --- | --- |
+| Training | E01 | 2023-11-02 00:00 UTC | YSU, ACM2, QNSE | 3 |
+| Test | E41 | 2024-01-21 00:00 UTC | YSU, ACM2, QNSE | 3 |
+
+The event IDs, UTC timestamps, source indices, and input-label paths are recorded
+in [pairs.csv](pairs.csv). These examples are intended to demonstrate the data
+format and pairing. They are a subset of the complete dataset.
 
 ## Directory structure
 
-Each scheme directory contains four NetCDF4 files:
-
 ```text
-WRF/YSU/
-├── thermodynamic.nc
-├── cloud_phase.nc
-├── dynamics_surface.nc
-└── grid.nc
+samples/
+  terrain.npy
+  train/
+    input_YSU.npz
+    input_ACM2.npz
+    input_QNSE.npz
+    label_LES.npz
+  test/
+    input_YSU.npz
+    input_ACM2.npz
+    input_QNSE.npz
+    label_LES.npz
+pairs.csv
+schema.json
+read_example.py
+requirements.txt
+SHA256SUMS.txt
 ```
 
-The ACM2, QNSE and LES directories have the same structure.
+Each input or label NPZ file contains `volume` and `surface` arrays. Static
+terrain is stored once in `samples/terrain.npy` and shared by all six pairs.
+Each LES file is also stored once and shared by the three PBL inputs at that time.
 
-## Variables
+## Shapes, channels, and units
 
-### `thermodynamic.nc`
+The examples retain the lowest **10 source mass levels** on a **186 x 225**
+horizontal grid. They are processed low-level fields, rather than full-depth
+raw model output.
 
-- `T`: air temperature (K)
-- `P`: full pressure, calculated as `P + PB` (Pa)
-- `Qv`: water-vapor mixing ratio (kg kg⁻¹)
-- `RH`: relative humidity (%)
+| Array | Shape | Axis order |
+| --- | --- | --- |
+| `volume` | `(12, 10, 186, 225)` | channel, vertical level, y, x |
+| `surface` | `(3, 186, 225)` | channel, y, x |
+| `terrain` | `(2, 186, 225)` | channel, y, x |
 
-### `cloud_phase.nc`
+The input and label arrays use the same channel ordering:
 
-- `Qc`: cloud-water mixing ratio (kg kg⁻¹)
-- `Qr`: rainwater mixing ratio (kg kg⁻¹)
-- `Qi`: ice mixing ratio (kg kg⁻¹)
-- `Qs`: snow mixing ratio (kg kg⁻¹)
+| Volume channel index | Variable | Physical unit |
+| --- | --- | --- |
+| 0 | T, air temperature | K |
+| 1 | RH, relative humidity | % |
+| 2 | Qv, water-vapor mixing ratio | kg/kg |
+| 3 | P, full pressure | hPa |
+| 4 | u, horizontal wind | m/s |
+| 5 | v, horizontal wind | m/s |
+| 6 | w, vertical velocity | m/s |
+| 7 | TKE, turbulent kinetic energy | m2/s2 |
+| 8 | Qc, cloud-water mixing ratio | kg/kg |
+| 9 | Qr, rainwater mixing ratio | kg/kg |
+| 10 | Qi, cloud-ice mixing ratio | kg/kg |
+| 11 | Qs, snow mixing ratio | kg/kg |
 
-### `dynamics_surface.nc`
+Surface channel order is `W10` (m/s), `HFX` (W/m2), and `LH` (W/m2).
+Terrain channel order is elevation `H` (m), followed by slope `S` (degrees).
+Machine-readable channel descriptions are provided in [schema.json](schema.json).
 
-- `u`, `v`: horizontal wind components on the mass grid (m s⁻¹)
-- `w`: vertical velocity on the mass grid (m s⁻¹)
-- `W10`: 10 m wind speed (m s⁻¹)
-- `HFX`: surface sensible heat flux (W m⁻²)
-- `LH`: surface latent heat flux (W m⁻²)
-- `H`: surface elevation (m)
-- `S`: terrain slope (degrees)
-- `TKE`: PBL turbulent kinetic energy (m² s⁻²), available for QNSE only
+All published arrays are **float32 in physical units**. The source package uses
+fixed-point integers; these examples have already been decoded using the
+source channel-specific steps. Do not apply these steps a second time.
+The examples have not been Z-score standardized. Source quantization steps are
+recorded in `schema.json` for provenance; NPZ compression preserves the exported
+float32 values.
 
-### `grid.nc`
+## Read a pair
 
-Contains latitude/longitude coordinates and vertical-coordinate metadata, including `Times`, `XLAT`, `XLONG`, `ZNU`, and `ZNW`.
+Install the single dependency:
 
-## Data processing
+```bash
+python -m pip install -r requirements.txt
+```
 
-The wind components are destaggered from the original WRF grid to the mass grid. Temperature is reconstructed from WRF perturbation potential temperature and full pressure. Relative humidity and 10 m wind speed are derived from the corresponding WRF fields. Terrain slope is calculated from surface elevation.
+Run the example reader from the repository directory:
 
-All files use NetCDF4 with zlib compression and can be read with `netCDF4`, `xarray`, or other NetCDF-compatible software.
+```bash
+python read_example.py --split train --scheme YSU
+python read_example.py --split test --scheme QNSE
+```
+
+Or use it from Python:
+
+```python
+from read_example import load_pair
+
+x, y = load_pair(split='train', scheme='YSU')
+print(x['volume'].shape)   # (12, 10, 186, 225)
+print(x['surface'].shape)  # (3, 186, 225)
+print(x['terrain'].shape)  # (2, 186, 225)
+print(y['volume'].shape)   # (12, 10, 186, 225)
+```
+
+The supported splits are `train` and `test`. Supported PBL schemes are `YSU`,
+`ACM2`, and `QNSE`. SHA-256 checksums for the package files are listed in
+`SHA256SUMS.txt`.
+
+## Access to the complete dataset
+
+To request access to the complete dataset, please contact the corresponding
+author listed in the MPC-Net paper.
+
+## Earlier NetCDF example
+
+If the existing repository's top-level `WRF/` and `LES/` directories are retained,
+they belong to the earlier single-time NetCDF example. Use the new `samples/`
+directories and `read_example.py` together for the processed pairs described here.

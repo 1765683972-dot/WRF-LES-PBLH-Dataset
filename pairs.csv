@@ -1,0 +1,7 @@
+split,event_id,time_utc,scheme,source_time_index,source_sample_id,input_file,label_file
+train,E01,2023-11-02T00:00:00Z,YSU,0,0,samples/train/input_YSU.npz,samples/train/label_LES.npz
+train,E01,2023-11-02T00:00:00Z,ACM2,0,1,samples/train/input_ACM2.npz,samples/train/label_LES.npz
+train,E01,2023-11-02T00:00:00Z,QNSE,0,2,samples/train/input_QNSE.npz,samples/train/label_LES.npz
+test,E41,2024-01-21T00:00:00Z,YSU,0,5760,samples/test/input_YSU.npz,samples/test/label_LES.npz
+test,E41,2024-01-21T00:00:00Z,ACM2,0,5761,samples/test/input_ACM2.npz,samples/test/label_LES.npz
+test,E41,2024-01-21T00:00:00Z,QNSE,0,5762,samples/test/input_QNSE.npz,samples/test/label_LES.npz
